@@ -1,0 +1,82 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pre-Flight — mockup definitivo</title>
+<style>
+*{box-sizing:border-box;margin:0}body{min-height:100vh;background:#0f1013;color:#e8eaed;font:14px/1.5 "Google Sans",-apple-system,"SF Pro Text",sans-serif;display:grid;place-items:center;padding:32px 16px;-webkit-font-smoothing:antialiased}
+.wrap{width:min(424px,100%)}
+.states{display:flex;gap:6px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+.st{background:none;border:1px solid #2b2e35;color:#9aa0a6;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.st.on{background:#e8eaed;color:#0f1013;border-color:#e8eaed}
+.pop{background:rgba(26,27,31,.92);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.08);border-radius:28px;box-shadow:0 22px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);padding:26px 24px 22px}
+h2{font-size:18px;font-weight:600;letter-spacing:-.015em}.lede{color:#9aa0a6;font-size:13.5px;margin:3px 0 20px}
+.ctx{background:#2a2415;color:#f5d98b;border-radius:14px;padding:11px 14px;font-size:13px;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.ctx a{margin-left:auto;color:#fff;text-decoration:none;font-weight:500;white-space:nowrap;cursor:pointer}
+.row{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;cursor:pointer;transition:background .15s}
+.row:hover{background:rgba(255,255,255,.04)}.row.sel{background:rgba(255,255,255,.07)}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #5f6368;flex:none;transition:.15s}
+.row.sel .radio{background:#a8c7fa;border-color:#a8c7fa;box-shadow:inset 0 0 0 3.5px #23242a}
+.info{flex:1;min-width:0}.name{font-weight:550;display:flex;gap:8px;align-items:baseline}
+.rec{color:#a8c7fa;font-size:12px;font-weight:600}
+.why{color:#9aa0a6;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring{width:46px;height:46px;position:relative;flex:none}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.ring b small{font-size:9px;color:#80868b;font-weight:500;margin-left:1px}
+.more{color:#9aa0a6;font-size:13px;padding:10px 14px;cursor:pointer}.more:hover{color:#e8eaed}
+.foot{display:flex;align-items:center;gap:10px;margin-top:18px}.sp{flex:1}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:3px;height:36px;align-items:center}
+.seg button{background:none;border:0;color:#9aa0a6;font:inherit;font-size:12.5px;height:30px;padding:0 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:rgba(255,255,255,.15);color:#fff}
+.lab{color:#80868b;font-size:12.5px}
+.btn{height:40px;padding:0 20px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;border:0;display:inline-flex;align-items:center;justify-content:center}
+.go{background:#f2f3f5;color:#101116;font-weight:650}.go:hover{background:#fff}
+.cancel{background:none;color:#a8c7fa;font-weight:500}.cancel:hover{background:rgba(168,199,250,.08)}
+.hint{text-align:center;color:#5f6368;font-size:12px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:#e8eaed;color:#101116;font-weight:550;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style></head><body><div class="wrap">
+<div class="states"><button class="st on" data-s="normal">Normal</button><button class="st" data-s="cargado">Hilo cargado</button><button class="st" data-s="e429">429</button><button class="st" data-s="vacio">Vacío</button></div>
+<div class="pop" id="pop"></div>
+<p class="hint">↑↓ elegir · Enter enviar · Esc cerrar</p></div>
+<div id="toast"></div>
+<script>
+const pop=document.getElementById('pop'),toast=document.getElementById('toast');
+let state='normal',sel=0,cap=25,expanded=false;
+const models={
+normal:[['DeepSeek V4.1 Flash',1,'Refactor C++ y tests',62],['Hy4 Flash Free',0,'Ediciones cortas, el más rápido',94],['GLM-5.3-Flash',0,'Alternativa sólida',89],['MiMo-V2.6-Flash Free',0,'Buen equilibrio general',77],['Muse Ember 1.1 Free',0,'Rápido, guarda datos 30 días',71],['Nemotron 3.5 Super VL',0,'Con visión, para capturas',58],['SubQ Savant 1.4 Free',0,'Contexto enorme, repo entero',83]],
+cargado:[['DeepSeek V4.1 Flash',1,'Aguanta el contexto',62],['Hy4 Flash Free',0,'El contexto se come su cuota',94],['GLM-5.3-Flash',0,'Alternativa sólida',89]],
+e429:[['GLM-5.3-Flash',1,'Mejor libre ahora',89],['Hy4 Flash Free',0,'También disponible',94],['DeepSeek V4.1 Flash',0,'En pausa · vuelve en 14 min',0]],
+vacio:[]};
+const heads={normal:['Enviar con OpenCode','DeepSeek encaja mejor con este prompt.'],
+cargado:['Este hilo pesa mucho','68k tokens, caché fría.'],
+e429:['DeepSeek está en pausa','Límite gratuito · vuelve en 14 min.'],
+vacio:['Sin modelos gratuitos','Activa al menos uno en opencode.jsonc.']};
+const ring=p=>{const c=p<=15?'#f28b82':'#a8c7fa';return `<span class="ring"><svg width="46" height="46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="3.5"/><circle cx="23" cy="23" r="20" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${125.7*p/100} 125.7"/></svg><b>${p}<small>%</small></b></span>`};
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2600)}
+function render(){
+ const [h,l]=heads[state];let html=`<h2>${h}</h2><p class="lede">${l}</p>`;
+ if(state==='cargado')html+=`<div class="ctx">Leerlo costaría ~30% de cuota<a id="clean">Hilo limpio →</a></div>`;
+ const list=models[state],shown=expanded?list:list.slice(0,3);
+ html+=shown.map((m,i)=>`<div class="row ${i===sel?'sel':''}" data-i="${i}"><span class="radio"></span><div class="info"><div class="name">${m[0]}${m[1]?'<span class="rec">Recomendado</span>':''}</div><div class="why">${m[2]}</div></div>${ring(m[3])}</div>`).join('');
+ if(list.length>3)html+=`<div class="more" id="more">${expanded?'Ver menos':'Ver más modelos'}</div>`;
+ if(state==='vacio')html+=`<div class="foot"><span class="sp"></span><button class="btn cancel" id="close">Cerrar</button><button class="btn go" id="open">Abrir archivo</button></div>`;
+ else html+=`<div class="foot"><span class="lab">Tope por tarea</span><div class="seg">${[10,25,50].map(v=>`<button data-cap="${v}" class="${v===cap?'on':''}">${v}%</button>`).join('')}</div></div>
+ <div class="foot" style="margin-top:14px"><span class="sp"></span><button class="btn cancel" id="close">Cancelar</button><button class="btn go" id="send">Enviar</button></div>`;
+ pop.innerHTML=html;
+ pop.querySelectorAll('.row').forEach(r=>r.onclick=()=>{sel=+r.dataset.i;render()});
+ pop.querySelectorAll('[data-cap]').forEach(b=>b.onclick=()=>{cap=+b.dataset.cap;render()});
+ const more=document.getElementById('more');if(more)more.onclick=()=>{expanded=!expanded;render()};
+ const clean=document.getElementById('clean');if(clean)clean.onclick=()=>say('Hilo limpio creado con resumen compacto');
+ const close=document.getElementById('close');if(close)close.onclick=()=>say('Cerrado sin enviar');
+ const open=document.getElementById('open');if(open)open.onclick=()=>say('Abriendo opencode.jsonc…');
+ const send=document.getElementById('send');if(send)send.onclick=sendNow;
+}
+function sendNow(){const m=models[state][sel];if(m)say(`Enviando con ${m[0]} · tope ${cap}% de cuota`)}
+document.querySelectorAll('.st').forEach(t=>t.onclick=()=>{document.querySelectorAll('.st').forEach(x=>x.classList.remove('on'));t.classList.add('on');state=t.dataset.s;sel=0;expanded=false;render()});
+document.addEventListener('keydown',e=>{
+ const n=Math.min(models[state].length,expanded?99:3);
+ if(e.key==='ArrowDown'){sel=Math.min(sel+1,n-1);render();e.preventDefault()}
+ else if(e.key==='ArrowUp'){sel=Math.max(sel-1,0);render();e.preventDefault()}
+ else if(e.key==='Enter'&&state!=='vacio')sendNow();
+ else if(e.key==='Escape')say('Cerrado sin enviar');
+});
+render();
+</script></body></html>

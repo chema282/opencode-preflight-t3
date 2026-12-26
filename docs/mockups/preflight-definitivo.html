@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pre-Flight OpenCode — Mockup definitivo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0f1013;
+    color: #e8eaed;
+    font: 14px/1.5 "Google Sans", -apple-system, "SF Pro Text", sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 32px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { width: min(424px, 100%); }
+
+  /* Solo controles de demo del mockup (no existen en T3 Code real) */
+  .states {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .st {
+    background: none;
+    border: 1px solid #2b2e35;
+    color: #9aa0a6;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 150ms ease;
+  }
+  .st:hover { color: #e8eaed; }
+  .st.on { background: #e8eaed; color: #0f1013; border-color: #e8eaed; }
+
+  /* Pop-up Pre-Flight definitivo */
+  .pop {
+    background: rgba(26, 27, 31, 0.92);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 26px 24px 22px;
+  }
+
+  .pop :focus-visible { outline: 2px solid #a8c7fa; outline-offset: 2px; }
+
+  h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+  .lede { color: #9aa0a6; font-size: 13.5px; margin: 3px 0 20px; }
+
+  .ctx {
+    background: #2a2415;
+    color: #f5d98b;
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .ctx.clean { background: rgba(168, 199, 250, 0.11); color: #c8ddfd; }
+  .ctx.danger { background: rgba(242, 139, 130, 0.13); color: #f6aea9; }
+  .ctx button {
+    margin-left: auto;
+    background: none;
+    border: 0;
+    color: #fff;
+    font: 500 13px/1 inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    padding: 2px 0;
+    border-radius: 6px;
+  }
+  .ctx button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .row {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 16px;
+    cursor: pointer;
+    font: inherit;
+    transition: background-color 150ms ease;
+  }
+  .row:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+  .row.sel { background: rgba(255, 255, 255, 0.07); }
+  .row:disabled { opacity: 0.44; cursor: not-allowed; }
+
+  .radio {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #5f6368;
+    flex: none;
+    transition: 150ms ease;
+  }
+  .row.sel .radio {
+    background: #a8c7fa;
+    border-color: #a8c7fa;
+    box-shadow: inset 0 0 0 3.5px #23242a;
+  }
+
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 550; display: flex; gap: 8px; align-items: baseline; }
+  .rec { color: #a8c7fa; font-size: 12px; font-weight: 600; }
+  .why {
+    color: #9aa0a6;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ring { width: 46px; height: 46px; position: relative; flex: none; }
+  .ring svg { transform: rotate(-90deg); display: block; }
+  .ring b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .ring b small { font-size: 9px; color: #80868b; font-weight: 500; margin-left: 1px; }
+
+  .more {
+    background: none;
+    border: 0;
+    color: #9aa0a6;
+    font: inherit;
+    font-size: 13px;
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .more:hover { color: #e8eaed; }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .foot.actions { margin-top: 14px; justify-content: flex-end; }
+  .sp { flex: 1; }
+
+  .seg {
+    display: flex;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 3px;
+    height: 36px;
+    align-items: center;
+  }
+  .seg button {
+    background: none;
+    border: 0;
+    color: #9aa0a6;
+    font: 500 12.5px/1 inherit;
+    font-variant-numeric: tabular-nums;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .seg button:hover { color: #e8eaed; }
+  .seg button.on { background: rgba(255, 255, 255, 0.15); color: #fff; }
+  .lab { color: #80868b; font-size: 12.5px; }
+
+  .btn {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .go { background: #f2f3f5; color: #101116; font-weight: 650; }
+  .go:hover:not(:disabled) { background: #fff; }
+  .go:disabled { opacity: 0.42; cursor: not-allowed; }
+  .cancel { background: none; color: #a8c7fa; font-weight: 500; }
+  .cancel:hover { background: rgba(168, 199, 250, 0.08); }
+
+  .skel-row { display: flex; align-items: center; gap: 14px; padding: 13px 14px; }
+  .sk { background: rgba(255, 255, 255, 0.06); border-radius: 999px; }
+
+  /* Referencia del mini-indicador junto al selector de T3 Code */
+  .composer-ref {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 8px 16px;
+    border-radius: 999px;
+    background: rgba(26, 27, 31, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    color: #80868b;
+    font-size: 12.5px;
+  }
+  .comp-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0;
+    color: #e8eaed;
+    font: 500 12px/1 inherit;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .hint { text-align: center; color: #5f6368; font-size: 12px; margin-top: 14px; }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 16px);
+    background: #e8eaed;
+    color: #101116;
+    font-weight: 550;
+    padding: 10px 18px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: 220ms ease;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="states">
+    <button class="st on" data-s="normal" type="button">Normal</button>
+    <button class="st" data-s="cargado" type="button">Hilo cargado</button>
+    <button class="st" data-s="e429" type="button">429</button>
+    <button class="st" data-s="cargando" type="button">Cargando</button>
+    <button class="st" data-s="vacio" type="button">Vacío</button>
+  </div>
+  <div class="pop" id="pop" role="dialog" aria-modal="true"></div>
+  <div class="composer-ref">
+    <span>En el composer (solo OpenCode)</span>
+    <button class="comp-pill" id="compPill" type="button"></button>
+  </div>
+  <p class="hint">↑↓ elegir · Enter enviar · Esc cerrar · esfuerzo nativo de T3 Code</p>
+</div>
+<div id="toast"></div>
+<script>
+const pop = document.getElementById('pop');
+const toast = document.getElementById('toast');
+const compPill = document.getElementById('compPill');
+
+let state = 'normal', sel = 0, cap = 25, expanded = false, clean = false;
+
+const MODELS = {
+  normal: [
+    { name: 'DeepSeek V4.1 Flash', rec: 1, why: 'Top SWE-bench libre · ideal para refactor C++', pct: 62, disabled: false, maxK: 128 },
+    { name: 'GLM-5.3-Flash',       rec: 0, why: 'Alto benchmark coding · cuota casi libre',     pct: 89, disabled: false, maxK: 128 },
+    { name: 'Hy4.1 Flash Free',    rec: 0, why: 'Más rápido para cambios cortos',               pct: 94, disabled: false, maxK: 128 },
+    { name: 'Flint 1.1 Free',      rec: 0, why: 'Ventana 64k · tareas acotadas',                pct: 41, disabled: false, maxK: 64  },
+    { name: 'Nemotron 3.5 Super VL', rec: 0, why: 'Soporte de visión para capturas',            pct: 78, disabled: false, maxK: 128 }
+  ],
+  cargado: [
+    { name: 'DeepSeek V4.1 Flash', rec: 1, why: 'Aguanta 68k de contexto · mejor benchmark',    pct: 62, disabled: false, maxK: 128 },
+    { name: 'GLM-5.3-Flash',       rec: 0, why: 'Más cuota libre para releer el hilo',          pct: 89, disabled: false, maxK: 128 },
+    { name: 'Flint 1.1 Free',      rec: 0, why: 'Solo 64k de contexto · el hilo no cabe',       pct: 14, disabled: false, maxK: 64  }
+  ],
+  e429: [
+    { name: 'GLM-5.3-Flash',       rec: 1, why: 'Mejor benchmark libre disponible ahora',       pct: 89, disabled: false, maxK: 128 },
+    { name: 'Hy4.1 Flash Free',    rec: 0, why: 'También disponible · cuota holgada',           pct: 94, disabled: false, maxK: 128 },
+    { name: 'DeepSeek V4.1 Flash', rec: 0, why: 'En pausa (429) · vuelve en 14 min',            pct: 0,  disabled: true,  maxK: 128 }
+  ],
+  cargando: [],
+  vacio: []
+};
+
+const HEADS = {
+  normal:   ['Enviar con OpenCode',    'DeepSeek encaja mejor con este prompt.'],
+  cargado:  ['Este hilo pesa mucho',   '68k tokens, caché fría.'],
+  e429:     ['DeepSeek está en pausa', 'Límite gratuito · vuelve en 14 min.'],
+  cargando: ['Consultando cuotas',     'Leyendo opencode.db y benchmarks…'],
+  vacio:    ['Sin modelos gratuitos',  'Activa al menos uno en opencode.jsonc.']
+};
+
+const ring = (p, sm = false) => {
+  const c = p <= 15 ? '#f28b82' : '#a8c7fa';
+  if (sm) {
+    const circ = 2 * Math.PI * 7;
+    return `<svg width="18" height="18" style="transform:rotate(-90deg);display:block"><circle cx="9" cy="9" r="7" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="2"/><circle cx="9" cy="9" r="7" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-dasharray="${(circ*p/100).toFixed(1)} ${circ.toFixed(1)}"/></svg>`;
+  }
+  return `<span class="ring"><svg width="46" height="46"><circle cx="23" cy="23" r="20" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="3.5"/><circle cx="23" cy="23" r="20" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(125.7*p/100).toFixed(1)} 125.7"/></svg><b>${p}<small>%</small></b></span>`;
+};
+
+function say(t) {
+  toast.textContent = t;
+  toast.classList.add('show');
+  clearTimeout(say.t);
+  say.t = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+function firstOk(list) {
+  const i = list.findIndex(m => !m.disabled);
+  return i >= 0 ? i : 0;
+}
+
+function render() {
+  const list = MODELS[state];
+  if (list.length && (!list[sel] || list[sel].disabled)) sel = firstOk(list);
+
+  const [h, l] = HEADS[state];
+  let html = `<h2>${h}</h2><p class="lede">${l}</p>`;
+
+  if (state === 'cargado') {
+    const m = list[sel];
+    if (clean) html += `<div class="ctx clean">Hilo limpio · ~2.8k tokens (−96%)<button id="cleanBtn" type="button">Deshacer</button></div>`;
+    else if (m && m.maxK < 68) html += `<div class="ctx danger">El hilo (68k) excede ${m.name} (${m.maxK}k)<button id="cleanBtn" type="button">Hilo limpio →</button></div>`;
+    else html += `<div class="ctx">Leerlo costaría ~30% de cuota<button id="cleanBtn" type="button">Hilo limpio →</button></div>`;
+  }
+
+  if (state === 'cargando') {
+    html += [0,1,2].map(() => `<div class="skel-row"><div class="sk" style="width:20px;height:20px;flex:none"></div><div style="flex:1;display:flex;flex-direction:column;gap:7px"><div class="sk" style="height:12px;width:54%"></div><div class="sk" style="height:10px;width:78%"></div></div><div class="sk" style="width:46px;height:46px;flex:none"></div></div>`).join('');
+  } else if (state !== 'vacio') {
+    const shown = expanded ? list : list.slice(0, 3);
+    html += shown.map((m, i) => `<button class="row ${i===sel?'sel':''}" data-i="${i}" type="button" ${m.disabled?'disabled':''}><span class="radio"></span><div class="info"><div class="name">${m.name}${m.rec?'<span class="rec">Recomendado</span>':''}</div><div class="why">${m.why}</div></div>${ring(m.pct)}</button>`).join('');
+    if (list.length > 3) html += `<button class="more" id="more" type="button">${expanded ? 'Ver menos' : 'Ver más modelos'}</button>`;
+  }
+
+  if (state === 'vacio') {
+    html += `<div class="foot actions"><button class="btn cancel" id="close" type="button">Cerrar</button><button class="btn go" id="open" type="button">Abrir archivo</button></div>`;
+  } else {
+    html += `<div class="foot"><span class="lab">Tope por tarea</span><div class="seg">${[[10,'10%'],[25,'25%'],[50,'50%'],[0,'Libre']].map(([v,lbl])=>`<button data-cap="${v}" class="${v===cap?'on':''}" type="button">${lbl}</button>`).join('')}</div></div>
+    <div class="foot actions"><button class="btn cancel" id="close" type="button">Cancelar</button><button class="btn go" id="send" type="button" ${state==='cargando'?'disabled':''}>Enviar</button></div>`;
+  }
+
+  pop.innerHTML = html;
+  pop.querySelectorAll('.row').forEach(r => r.onclick = () => { if (!r.disabled) { sel = +r.dataset.i; render(); } });
+  pop.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { cap = +b.dataset.cap; render(); });
+  const more = document.getElementById('more'); if (more) more.onclick = () => { expanded = !expanded; render(); };
+  const cleanBtn = document.getElementById('cleanBtn'); if (cleanBtn) cleanBtn.onclick = () => { clean = !clean; render(); };
+  const close = document.getElementById('close'); if (close) close.onclick = () => say('Cerrado sin enviar');
+  const open = document.getElementById('open'); if (open) open.onclick = () => say('Abriendo opencode.jsonc…');
+  const send = document.getElementById('send'); if (send) send.onclick = sendNow;
+
+  const active = list[sel] || { name: 'DeepSeek', pct: 62 };
+  compPill.innerHTML = `${ring(active.pct, true)}<span>${active.name.split(' ')[0]} · ${active.pct}%</span><span style="color:#80868b">${cap===0?'libre':`tope ${cap}%`}</span>`;
+}
+
+function sendNow() {
+  const m = MODELS[state][sel];
+  if (!m || m.disabled) return;
+  say(`Enviando con ${m.name} · ${cap===0?'sin tope':`tope ${cap}%`}${clean?' · hilo limpio':''}`);
+}
+
+document.querySelectorAll('.st').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.st').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  state = t.dataset.s; sel = firstOk(MODELS[state]); expanded = false; clean = false; render();
+});
+
+document.addEventListener('keydown', e => {
+  const list = MODELS[state], n = Math.min(list.length, expanded ? 99 : 3);
+  if (e.key === 'ArrowDown' && n > 0) {
+    for (let k = 1; k < n; k++) { const c = Math.min(sel+k, n-1); if (!list[c].disabled) { sel = c; break; } }
+    render(); e.preventDefault();
+  } else if (e.key === 'ArrowUp' && n > 0) {
+    for (let k = 1; k <= sel; k++) { const c = sel-k; if (!list[c].disabled) { sel = c; break; } }
+    render(); e.preventDefault();
+  } else if (e.key === 'Enter' && state !== 'vacio' && state !== 'cargando') sendNow();
+  else if (e.key === 'Escape') say('Cerrado sin enviar');
+});
+
+render();
+</script>
+</body>
+</html>
