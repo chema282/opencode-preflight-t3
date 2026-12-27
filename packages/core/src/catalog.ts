@@ -268,24 +268,39 @@ export function parseOpencodeModelsOutput(stdout: string): string[] {
 
 const OPENCODE_MODELS_TIMEOUT_MS = 15_000;
 
-function resolveOpencodeBinCandidates(): string[] {
+export function resolveOpencodeBinCandidates(): string[] {
   const home = os.homedir();
-  const exe = process.platform === "win32" ? "opencode.exe" : "opencode";
-  const candidates = [
+  const isWin = process.platform === "win32";
+  const exe = isWin ? "opencode.exe" : "opencode";
+  const candidates: Array<string | undefined> = [
     process.env.OPENCODE_BIN,
     "opencode",
     path.join(home, ".opencode", "bin", exe),
     path.join(home, ".local", "bin", exe),
-    "/opt/homebrew/bin/opencode",
-    "/usr/local/bin/opencode",
-  ].filter((p): p is string => Boolean(p));
+  ];
+  if (isWin) {
+    const appData = process.env.APPDATA || path.join(home, "AppData", "Roaming");
+    const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+    candidates.push(
+      path.join(home, ".opencode", "bin", "opencode.cmd"),
+      path.join(appData, "npm", "opencode.cmd"),
+      path.join(localAppData, "opencode", "opencode.exe"),
+      path.join(home, "scoop", "shims", "opencode.exe"),
+      path.join(home, "scoop", "shims", "opencode.cmd"),
+      "opencode.cmd",
+    );
+  } else {
+    candidates.push("/opt/homebrew/bin/opencode", "/usr/local/bin/opencode");
+  }
 
   const seen = new Set<string>();
-  return candidates.filter((p) => {
-    if (seen.has(p)) return false;
-    seen.add(p);
-    return p === "opencode" || fs.existsSync(p);
-  });
+  return candidates
+    .filter((p): p is string => Boolean(p && p.trim()))
+    .filter((p) => {
+      if (seen.has(p)) return false;
+      seen.add(p);
+      return p === "opencode" || p === "opencode.cmd" || fs.existsSync(p);
+    });
 }
 
 async function defaultExecOpencodeModels(): Promise<{
@@ -297,6 +312,7 @@ async function defaultExecOpencodeModels(): Promise<{
   let lastError = "opencode CLI not found";
 
   for (const bin of bins) {
+    const needsShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(bin);
     // Prefer `--standalone` first: OpenCode v2.6.7 resolves models in ~0.5s without probing/blocking
     // on a cold or stale background service socket (which can otherwise exceed 5s).
     for (const args of [["models", "--standalone"], ["models"]]) {
@@ -304,6 +320,8 @@ async function defaultExecOpencodeModels(): Promise<{
         const { stdout } = await execFileAsync(bin, args, {
           timeout: OPENCODE_MODELS_TIMEOUT_MS,
           maxBuffer: 2 * 1024 * 1024,
+          windowsHide: true,
+          shell: needsShell,
         });
         const ids = parseOpencodeModelsOutput(stdout);
         if (ids.length > 0) {

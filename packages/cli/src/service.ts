@@ -296,6 +296,7 @@ function startDetachedDaemon(options: {
     const child = spawn(options.nodeExecPath, [options.daemonScriptPath], {
       cwd: options.installDir,
       detached: true,
+      windowsHide: true,
       stdio: ["ignore", logFd, logFd],
       env: {
         ...process.env,
@@ -554,6 +555,7 @@ export function getBackgroundServiceStatus(options: {
   platform?: NodeJS.Platform;
   homeDir?: string;
   env?: NodeJS.ProcessEnv;
+  installDir?: string;
 }): ServiceStatus {
   const platform = options.platform ?? process.platform;
   const homeDir = options.homeDir ?? os.homedir();
@@ -598,10 +600,22 @@ export function getBackgroundServiceStatus(options: {
 
   if (platform === "win32") {
     const vbsPath = resolveWindowsStartupVbsPath(homeDir, env);
+    let running = false;
+    if (options.installDir) {
+      const pidPath = path.join(options.installDir, "daemon.pid");
+      try {
+        if (fs.existsSync(pidPath)) {
+          const pid = Number(fs.readFileSync(pidPath, "utf8").trim());
+          running = isPidAlive(pid);
+        }
+      } catch {
+        running = false;
+      }
+    }
     return {
       backend: "windows-startup",
       installed: fs.existsSync(vbsPath),
-      running: false,
+      running,
       unitPath: vbsPath,
     };
   }

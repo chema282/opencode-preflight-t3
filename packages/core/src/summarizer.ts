@@ -8,6 +8,7 @@ import type {
   ModelQuotaStats,
   ThreadMessageSummary,
 } from "@opencode-preflight/shared";
+import { resolveOpencodeBinCandidates } from "./catalog.js";
 import { estimateTokens } from "./classifier.js";
 
 const MAX_TRANSCRIPT_CHARS = 24_000;
@@ -262,26 +263,43 @@ export type ExecOpenCodeRunFn = (args: {
   timeoutMs: number;
 }) => Promise<string>;
 
-const defaultExecOpenCodeRun: ExecOpenCodeRunFn = ({ modelId, prompt, timeoutMs }) =>
-  new Promise((resolve, reject) => {
-    const bin = process.env.OPENCODE_BIN?.trim() || "opencode";
-    execFile(
-      bin,
-      ["run", "--archived", "--title", "opencode-preflight-summary", "-m", modelId, prompt],
-      {
-        timeout: timeoutMs,
-        maxBuffer: 2 * 1024 * 1024,
-        windowsHide: true,
-      },
-      (err, stdout) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-        resolve(stdout);
-      },
-    );
-  });
+const defaultExecOpenCodeRun: ExecOpenCodeRunFn = async ({ modelId, prompt, timeoutMs }) => {
+  const bins = resolveOpencodeBinCandidates();
+  let lastErr: Error = new Error("opencode CLI not found");
+  for (const bin of bins) {
+    const needsShell = process.platform === "win32" && /\.(cmd|bat)$/i.test(bin);
+    try {
+      const stdout = await new Promise<string>((resolve, reject) => {
+        execFile(
+          bin,
+          ["run", "--archived", "--title", "opencode-preflight-summary", "-m", modelId, prompt],
+          {
+            timeout: timeoutMs,
+            maxBuffer: 2 * 1024 * 1024,
+            windowsHide: true,
+            shell: needsShell,
+          },
+          (err, out) => {
+            if (err) {
+              reject(err);
+              return;
+            }
+            resolve(out);
+          },
+        );
+      });
+      return stdout;
+    } catch (err) {
+      const e = err as NodeJS.ErrnoException;
+      lastErr = e instanceof Error ? e : new Error(String(err));
+      if (e.code === "ENOENT") {
+        continue;
+      }
+      throw lastErr;
+    }
+  }
+  throw lastErr;
+};
 
 export interface SummarizeWithAlternateModelOptions {
   request: CleanThreadRequest;

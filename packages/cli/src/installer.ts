@@ -423,7 +423,7 @@ export async function getPreFlightStatus(options?: {
       : DEFAULT_DAEMON_PORT;
 
   const health = await probeDaemonHealth(port, 1000);
-  const service = getBackgroundServiceStatus({ platform, homeDir, env });
+  const service = getBackgroundServiceStatus({ platform, homeDir, env, installDir });
   const t3CustomFrontendDir = getT3CustomFrontendDir({
     settingsPath: options?.t3SettingsPath,
     env,
