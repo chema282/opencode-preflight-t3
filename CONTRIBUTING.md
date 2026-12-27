@@ -1,6 +1,6 @@
 # Guía de contribución
 
-Gracias por echar un vistazo a **OpenCode Pre-Flight for T3 Code**. Las contribuciones pequeñas, claras y bien probadas son muy bienvenidas.
+Gracias por echar un vistazo a **OpenCode Pre-Flight for T3 Code**. Las contribuciones pequeñas, claras y bien probadas son muy bienvenidas :).
 
 ## Dónde hace más falta ayuda
 
