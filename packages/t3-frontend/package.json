@@ -1,0 +1,30 @@
+{
+  "name": "@opencode-preflight/t3-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Custom Frontend para T3 Code (pingdotgg/t3code) + Workbench de verificación para OpenCode Pre-Flight & Quota Guard",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite --port 4173 --strictPort",
+    "build": "tsc -p tsconfig.json --noEmit && vite build && vite build --config vite.overlay.config.ts",
+    "build:t3-custom-frontend": "npm run build && node scripts/build-t3-custom-frontend.mjs",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@opencode-preflight/shared": "*",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.5"
+  }
+}

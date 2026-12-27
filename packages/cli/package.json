@@ -1,0 +1,28 @@
+{
+  "name": "opencode-preflight",
+  "version": "0.1.0",
+  "description": "One-command installer and background service for OpenCode Pre-Flight & Quota Guard in T3 Code",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "bin": {
+    "opencode-preflight": "./dist/cli.mjs"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bundle-artifacts.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@opencode-preflight/core": "*",
+    "@opencode-preflight/opencode-plugin": "*",
+    "@opencode-preflight/shared": "*",
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.8.2"
+  }
+}

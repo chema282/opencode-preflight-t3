@@ -1,0 +1,51 @@
+{
+  "name": "opencode-preflight-t3",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "OpenCode Pre-Flight & Quota Guard for T3 Code (pingdotgg/t3code): dynamic model ranking, clean-thread context handoff, anti-loop token/step caps, and HTTP 429 cooldown failover.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chema282/opencode-preflight-t3.git"
+  },
+  "homepage": "https://github.com/chema282/opencode-preflight-t3#readme",
+  "bugs": {
+    "url": "https://github.com/chema282/opencode-preflight-t3/issues"
+  },
+  "keywords": [
+    "t3code",
+    "opencode",
+    "ai-coding",
+    "llm",
+    "benchmarks",
+    "developer-tools"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "tests"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@opencode-preflight/shared && npm run build --workspace=@opencode-preflight/core && npm run build --workspace=@opencode-preflight/opencode-plugin && npm run build --workspace=@opencode-preflight/t3-frontend && npm run build --workspace=opencode-preflight",
+    "build:t3-custom-frontend": "npm run build --workspace=@opencode-preflight/shared && npm run build:t3-custom-frontend --workspace=@opencode-preflight/t3-frontend",
+    "typecheck": "npm run typecheck --workspace=@opencode-preflight/shared && npm run typecheck --workspace=@opencode-preflight/core && npm run typecheck --workspace=@opencode-preflight/opencode-plugin && npm run typecheck --workspace=@opencode-preflight/t3-frontend && npm run typecheck --workspace=opencode-preflight && npm run typecheck --workspace=@opencode-preflight/tests",
+    "preflight:install": "node packages/cli/dist/cli.mjs install",
+    "preflight:uninstall": "node packages/cli/dist/cli.mjs uninstall --purge",
+    "preflight:status": "node packages/cli/dist/cli.mjs status",
+    "dev:core": "npm run dev --workspace=@opencode-preflight/core",
+    "start:core": "npm run start --workspace=@opencode-preflight/core",
+    "dev:frontend": "npm run dev --workspace=@opencode-preflight/t3-frontend",
+    "test": "npm run test --workspace=@opencode-preflight/tests",
+    "test:unit": "npm run test:unit --workspace=@opencode-preflight/tests",
+    "test:integration": "npm run test:integration --workspace=@opencode-preflight/tests",
+    "test:ui": "npm run test:ui --workspace=@opencode-preflight/tests"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

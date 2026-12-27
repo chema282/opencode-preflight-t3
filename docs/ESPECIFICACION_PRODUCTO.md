@@ -4,10 +4,10 @@
 
 ## 1. Objetivo
 Dar al usuario dentro de **T3 Code** un pop-up **Pre-Flight** ultrarrápido y minimalista cuando va a enviar o delegar una tarea a modelos gratuitos de **OpenCode**, para:
-1. Elegir automáticamente el **mejor modelo gratuito de OpenCode** para ese prompt según **benchmarks públicos auto-refrescables** + **cuota restante real**.
-2. Ver de un vistazo cuánta cuota queda (y si un modelo está en pausa por `429`) sin salir de T3 Code.
-3. Avisar antes de enviar si el **historial acumulado del hilo** (por ejemplo al cambiar desde Antigravity a OpenCode en mitad de un hilo) se va a comer demasiada cuota o excede la ventana de contexto — ofreciendo un botón de 1 clic **«Hilo limpio →»** que pasa un resumen compacto.
-4. Fijar un **tope real de cuota por tarea** (`10% / 25% / 50% / Libre`) aplicado por un **plugin nativo de OpenCode** que detiene la ejecución si alcanza el límite.
+1. Elegir automáticamente el **mejor modelo gratuito de OpenCode** para ese prompt según **benchmarks públicos auto-refrescables** + **métricas reales de `opencode.db`** (latencia, tasa de éxito y consumo 24 h).
+2. Ver de un vistazo el **consumo real de las últimas 24 h** (y si un modelo está en pausa por `429` con cuenta atrás real) sin salir de T3 Code, **sin inventar porcentajes de cuota** cuando el proveedor no publica saldo.
+3. Avisar antes de enviar si el **historial acumulado del hilo** (por ejemplo al cambiar desde Antigravity a OpenCode en mitad de un hilo) pesa demasiado o excede la ventana de contexto — ofreciendo un botón de 1 clic **«Hilo limpio →»** que pasa un resumen compacto.
+4. Fijar un **tope fijo real por tarea** (`100k / 250k / 600k / Libre`, con límite de pasos) aplicado por un **plugin nativo de OpenCode** que detiene la ejecución si alcanza el límite (freno anti-bucles).
 
 ---
 
@@ -25,10 +25,10 @@ Dar al usuario dentro de **T3 Code** un pop-up **Pre-Flight** ultrarrápido y mi
        d) El usuario hace clic manualmente en el **mini-anillo de cuota (`18px`)** junto al selector nativo de OpenCode.
      - **No salta (envío directo sin interrupciones)** si ya está en OpenCode, el hilo es ligero y el modelo está sano.
 3. **Dentro del pop-up (decisión en <2 s con teclado `↑`/`↓`, `Enter`, `Esc`):**
-   - Ve los **3 mejores modelos gratuitos disponibles** (el resto bajo *«Ver más modelos»*), con el **Recomendado** arriba y su **anillo de cuota `46×46px`**.
+   - Ve los **3 mejores modelos gratuitos disponibles** (el resto bajo *«Ver más modelos»*), con el **Recomendado** arriba y su **consumo real en 24 h** (o **anillo coral con cuenta atrás** si está en pausa `429`).
    - Si el hilo pesa mucho o excede el contexto del modelo elegido, aparece la banda de aviso con **«Hilo limpio →»** (cambia a resumen compacto con opción *Deshacer*).
-   - Si un modelo dio `429`, aparece deshabilitado (`0%`, saltado por `↑`/`↓`) y el siguiente mejor modelo sano queda preseleccionado.
-   - Selecciona tope (`10% / 25% / 50% / Libre`) y pulsa **Enviar** (`Enter`): el frontend aplica el modelo elegido respetando el esfuerzo nativo de T3 Code, registra el presupuesto activo de la tarea y envía el turno.
+   - Si un modelo dio `429`, aparece deshabilitado (anillo coral con minutos restantes, saltado por `↑`/`↓`) y el siguiente mejor modelo sano queda preseleccionado.
+   - Selecciona tope (`100k / 250k / 600k / Libre`) y pulsa **Enviar** (`Enter`): el frontend aplica el modelo elegido respetando el esfuerzo nativo de T3 Code, registra el presupuesto activo de la tarea y envía el turno.
 
 ---
 
@@ -57,7 +57,7 @@ Dar al usuario dentro de **T3 Code** un pop-up **Pre-Flight** ultrarrápido y mi
 
 ### Módulo B — Plugin nativo de OpenCode (`packages/opencode-plugin`)
 - Registrable con `opencode plugin`.
-- Lee el presupuesto activo fijado desde el Pre-Flight para la tarea/sesión (`10% / 25% / 50% / Libre`, traducido a tope concreto de tokens y pasos).
+- Lee el presupuesto activo fijado desde el Pre-Flight para la tarea/sesión (`100k / 250k / 600k / Libre`, traducido a tope concreto de tokens y pasos: `10 / 20 / 40 / sin límite`).
 - Vigila el consumo real turno a turno y **detiene limpiamente la ejecución** si alcanza el límite configurado, informando del motivo.
 - Si detecta `provider.free-limit` (`429`), registra el *cooldown* de inmediato para que el Pre-Flight y el relevo conozcan el estado real al segundo.
 

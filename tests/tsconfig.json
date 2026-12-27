@@ -1,0 +1,28 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["node", "vitest/globals"],
+    "baseUrl": ".",
+    "paths": {
+      "@opencode-preflight/shared": ["../packages/shared/src/index.ts"],
+      "@opencode-preflight/shared/paths": ["../packages/shared/src/paths.ts"],
+      "@opencode-preflight/core": ["../packages/core/src/index.ts"],
+      "@opencode-preflight/opencode-plugin": ["../packages/opencode-plugin/src/index.ts"],
+      "@opencode-preflight/t3-frontend": ["../packages/t3-frontend/src/index.ts"]
+    }
+  },
+  "include": [
+    "unit/**/*.ts",
+    "integration/**/*.ts",
+    "security/**/*.ts",
+    "ui/**/*.ts",
+    "ui/**/*.tsx",
+    "vitest.config.ts"
+  ]
+}
