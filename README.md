@@ -8,6 +8,12 @@
 
 Un pop-up ligero y 100 % local (cargado vía `View → Use Custom Frontend…`), un daemon local de métricas/benchmarks (`127.0.0.1:47891`) y un plugin nativo de OpenCode (`v2.6.7+`) para decidir el mejor modelo en <2 segundos antes de enviar, evitar arrastrar hilos pesados y frenar bucles sin tocar ningún otro agente.
 
+| Hilo pesado y «Hilo limpio →» | Relevo real ante HTTP 429 |
+| :---: | :---: |
+| ![Modal Pre-Flight en hilo pesado](./docs/screenshots/preflight-heavy-thread.png) | ![Modal Pre-Flight en pausa 429](./docs/screenshots/preflight-429-failover.png) |
+
+![Hilo limpio creado en T3 Code con enlaces a archivos y tope activo](./docs/screenshots/preflight-clean-thread.png)
+
 ---
 
 ## Características principales
