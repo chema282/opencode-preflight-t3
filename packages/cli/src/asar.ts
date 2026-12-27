@@ -37,24 +37,25 @@ export function getCandidateAsarPaths(
   env: NodeJS.ProcessEnv = process.env,
   homeDir: string = os.homedir(),
 ): string[] {
+  const p = platform === "win32" ? path.win32 : path.posix;
   const candidates: Array<string | undefined> = [env.T3_CODE_ASAR];
 
   if (platform === "darwin") {
     candidates.push(
       "/Applications/T3 Code (Beta).app/Contents/Resources/app.asar",
       "/Applications/T3 Code.app/Contents/Resources/app.asar",
-      path.join(homeDir, "Applications", "T3 Code (Beta).app", "Contents", "Resources", "app.asar"),
-      path.join(homeDir, "Applications", "T3 Code.app", "Contents", "Resources", "app.asar"),
+      p.join(homeDir, "Applications", "T3 Code (Beta).app", "Contents", "Resources", "app.asar"),
+      p.join(homeDir, "Applications", "T3 Code.app", "Contents", "Resources", "app.asar"),
     );
   } else if (platform === "win32") {
-    const localAppData = env.LOCALAPPDATA || path.join(homeDir, "AppData", "Local");
+    const localAppData = env.LOCALAPPDATA || p.join(homeDir, "AppData", "Local");
     const programFiles = env.ProgramFiles || "C:\\Program Files";
     candidates.push(
-      path.join(localAppData, "Programs", "T3 Code (Beta)", "resources", "app.asar"),
-      path.join(localAppData, "Programs", "T3 Code", "resources", "app.asar"),
-      path.join(localAppData, "t3code", "resources", "app.asar"),
-      path.join(programFiles, "T3 Code (Beta)", "resources", "app.asar"),
-      path.join(programFiles, "T3 Code", "resources", "app.asar"),
+      p.join(localAppData, "Programs", "T3 Code (Beta)", "resources", "app.asar"),
+      p.join(localAppData, "Programs", "T3 Code", "resources", "app.asar"),
+      p.join(localAppData, "t3code", "resources", "app.asar"),
+      p.join(programFiles, "T3 Code (Beta)", "resources", "app.asar"),
+      p.join(programFiles, "T3 Code", "resources", "app.asar"),
     );
   } else {
     candidates.push(
@@ -62,7 +63,7 @@ export function getCandidateAsarPaths(
       "/opt/T3 Code/resources/app.asar",
       "/usr/lib/t3code/resources/app.asar",
       "/usr/share/t3code/resources/app.asar",
-      path.join(homeDir, ".local", "share", "t3code", "resources", "app.asar"),
+      p.join(homeDir, ".local", "share", "t3code", "resources", "app.asar"),
     );
   }
 
@@ -70,7 +71,7 @@ export function getCandidateAsarPaths(
   const unique: string[] = [];
   for (const item of candidates) {
     if (!item) continue;
-    const normalized = path.resolve(item);
+    const normalized = p.resolve(item);
     if (!seen.has(normalized)) {
       seen.add(normalized);
       unique.push(normalized);

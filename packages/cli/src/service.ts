@@ -29,6 +29,7 @@ export function buildServicePathEnv(
   nodeExecPath: string = process.execPath,
   platform: NodeJS.Platform = process.platform,
 ): string {
+  const p = platform === "win32" ? path.win32 : path.posix;
   const sep = platform === "win32" ? ";" : ":";
   const parts: string[] = [];
   const add = (dir?: string) => {
@@ -36,11 +37,11 @@ export function buildServicePathEnv(
     if (!parts.includes(dir)) parts.push(dir);
   };
 
-  add(path.dirname(nodeExecPath));
+  add(p.dirname(nodeExecPath));
   if (platform !== "win32") {
-    add(path.join(homeDir, ".opencode", "bin"));
-    add(path.join(homeDir, ".local", "bin"));
-    add(path.join(homeDir, ".bun", "bin"));
+    add(p.join(homeDir, ".opencode", "bin"));
+    add(p.join(homeDir, ".local", "bin"));
+    add(p.join(homeDir, ".bun", "bin"));
     if (platform === "darwin") {
       add("/opt/homebrew/bin");
       add("/usr/local/bin");
@@ -49,7 +50,7 @@ export function buildServicePathEnv(
     add("/usr/bin");
     add("/bin");
   } else {
-    add(path.join(homeDir, ".opencode", "bin"));
+    add(p.join(homeDir, ".opencode", "bin"));
   }
 
   if (env.PATH) {
